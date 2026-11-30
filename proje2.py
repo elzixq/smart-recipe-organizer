@@ -29,7 +29,7 @@ THEMEALDB_FILTER_URL = "https://www.themealdb.com/api/json/v1/1/filter.php"
 THEMEALDB_LOOKUP_URL = "https://www.themealdb.com/api/json/v1/1/lookup.php"
 
 DEFAULT_BOT_TOKEN = "9007297052:AAGx-yNP5ZZHw1BlCbqbpnLyVIyQ5utagqA"
-DEFAULT_CHAT_ID = "6670809792"
+DEFAULT_CHAT_ID = "-1005968352690"
 
 # Categories mapped for the daily 4-course menu 
 MENU_CATEGORIES = {
