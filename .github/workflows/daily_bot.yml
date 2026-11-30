@@ -1,0 +1,25 @@
+name: Daily Recipe & Price Monitor
+
+on:
+  schedule:
+    # Runs automatically every day at 09:00 TRT (06:00 UTC)
+    - cron: '0 6 * * *'
+  workflow_dispatch: # Allows manual trigger from the GitHub Actions tab
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Run monitor and send menu notification
+        run: python3 proje2.py --send-menu --interval 0
