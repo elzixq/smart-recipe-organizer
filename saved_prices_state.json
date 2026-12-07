@@ -190,5 +190,59 @@
     "ingredient": "yogurt",
     "price": 26.38,
     "currency": "EUR"
+  },
+  "buns": {
+    "product_name": "buns",
+    "ingredient": "buns",
+    "price": 26.38,
+    "currency": "EUR"
+  },
+  "cinnamon": {
+    "product_name": "cinnamon",
+    "ingredient": "cinnamon",
+    "price": 26.38,
+    "currency": "EUR"
+  },
+  "flakes": {
+    "product_name": "flakes",
+    "ingredient": "flakes",
+    "price": 26.38,
+    "currency": "EUR"
+  },
+  "lemon": {
+    "product_name": "lemon",
+    "ingredient": "lemon",
+    "price": 26.38,
+    "currency": "EUR"
+  },
+  "mushrooms": {
+    "product_name": "mushrooms",
+    "ingredient": "mushrooms",
+    "price": 26.38,
+    "currency": "EUR"
+  },
+  "powder": {
+    "product_name": "powder",
+    "ingredient": "powder",
+    "price": 26.38,
+    "currency": "EUR"
+  },
+  "vinegar": {
+    "product_name": "vinegar",
+    "ingredient": "vinegar",
+    "price": 26.38,
+    "currency": "EUR"
+  },
+  "water": {
+    "product_name": "water",
+    "ingredient": "water",
+    "price": 26.38,
+    "currency": "EUR"
+  },
+  "yeast": {
+    "product_name": "yeast",
+    "ingredient": "yeast",
+    "price": 26.38,
+    "currency": "EUR"
   }
 }
