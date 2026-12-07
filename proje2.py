@@ -12,6 +12,7 @@ Features:
 import argparse
 import json
 import os
+import random 
 import time
 from time import perf_counter
 from datetime import datetime, timezone
@@ -113,6 +114,7 @@ def generate_daily_4course_menu():
     Returns the menu dict and the set of ingredients needed for today.
     """
     print("🍳 Fetching today's 4-course menu from TheMealDB...")
+    previous_menu = load_saved_state(DAILY_MENU_FILE)
     daily_menu = {}
     today_groceries = set()
 
@@ -125,7 +127,12 @@ def generate_daily_4course_menu():
             meals = data.get("meals", [])
 
             if meals:
-                selected_meal = meals[0]
+                prev_id = previous_menu.get(course_name, {}).get("id")
+                candidates = [m for m in meals if m.get("idMeal") != prev_id]
+                if not candidates:
+                    candidates = meals
+
+                selected_meal = random.choice(candidates)
                 meal_id = selected_meal.get("idMeal")
                 details = fetch_meal_details(meal_id)
                 if details:
@@ -152,7 +159,6 @@ def generate_daily_4course_menu():
 
     return daily_menu, today_groceries
 
-
 def scrape_recipe_page(recipe_url):
     """
     Demonstrates BeautifulSoup HTML extraction directly from a recipe page URL (Week 4, Slide 10-14).
@@ -170,38 +176,48 @@ def scrape_recipe_page(recipe_url):
 # 3. LOCAL RECIPES & MATCHING ENGINE 
 # ==============================================================================
 
+RECIPE_FOLDERS = ["Breakfast_Recipes", "Dessert_Recipes", "Main_Course_Recipes", "recipes"]
+
 def load_local_recipes(recipes_folder):
-    """
-    Reads existing .txt recipe files so newly scraped items don't delete them.
-    (Week 2, Slide 24-28).
-    """
     recipe_book = {
         "Pancakes": {"flour", "milk", "egg", "butter"},
         "Chicken Rice": {"chicken", "rice", "onion"},
         "Tomato Soup": {"tomato", "butter", "flour"}
     }
-    if not os.path.isdir(recipes_folder):
-        return recipe_book
 
-    for filename in sorted(os.listdir(recipes_folder)):
-        filepath = os.path.join(recipes_folder, filename)
-        if not os.path.isfile(filepath):
+    folders_to_scan = [recipes_folder] + [f for f in RECIPE_FOLDERS if f != recipes_folder]
+
+    for folder in folders_to_scan:
+        if not os.path.isdir(folder):
             continue
+        for filename in sorted(os.listdir(folder)):
+            filepath = os.path.join(folder, filename)
+            if not os.path.isfile(filepath):
+                continue
 
-        recipe_name = os.path.splitext(filename)[0]
-        ingredients = set()
+            recipe_name = os.path.splitext(filename)[0]
+            ingredients = set()
+            with open(filepath, "r", encoding="utf-8") as f:
+                for line in f:
+                    clean_line = line.strip().lower()
+                    if clean_line.startswith("ingredient:") or clean_line.startswith("-"):
+                        parts = clean_line.replace("ingredient:", "").replace("-", "").strip()
+                        if parts:
+                            token = parts.split()[0].strip(".,;")
+                            ingredients.add(token)
+            if ingredients:
+                recipe_book[recipe_name] = ingredients
 
-        with open(filepath, "r", encoding="utf-8") as f:
+    # ingredients.txt varsa onu da ekle
+    if os.path.isfile("ingredients.txt"):
+        extra_ings = set()
+        with open("ingredients.txt", "r", encoding="utf-8") as f:
             for line in f:
-                clean_line = line.strip().lower()
-                if clean_line.startswith("ingredient:") or clean_line.startswith("-"):
-                    parts = clean_line.replace("ingredient:", "").replace("-", "").strip()
-                    if parts:
-                        token = parts.split()[0].strip(".,;")
-                        ingredients.add(token)
-
-        if ingredients:
-            recipe_book[recipe_name] = ingredients
+                token = clean_whitespace(line).lower().strip("-.,;")
+                if token:
+                    extra_ings.add(token.split()[0])
+        if extra_ings:
+            recipe_book["My Ingredients"] = extra_ings
 
     return recipe_book
 
@@ -401,52 +417,44 @@ def dispatch_price_alerts(price_drops, bot_token, chat_id):
 def run_monitoring_round(args, daily_menu, recipe_book, all_groceries):
     """Executes one scan cycle: API fetch -> compare state -> dispatch alerts."""
     start_counter = perf_counter()
-    print(f"\nScanning prices for {len(all_groceries)} ingredients across Open Food Facts...")
-
-    all_current_prices = []
-    # Test top 6 ingredients for responsive execution
-    for ing in list(all_groceries)[:6]:
-        records = fetch_ingredient_prices(ing)
-        if records:
-            all_current_prices.extend(records)
-
-    if not all_current_prices:
-        print("No price data retrieved. Existing state preserved.")
-        return
+    target_list = sorted(all_groceries)
+    print(f"\nScanning prices for {len(target_list)} ingredients across Open Food Facts...")
 
     saved_state = load_saved_state(STATE_FILE)
     price_drops = []
     updated_state = dict(saved_state)
 
-    for record in all_current_prices:
-        rec_id = record["id"]
-        curr_price = record["price"]
-        ing_name = record["ingredient"]
+    for ing_name in target_list:
+        records = fetch_ingredient_prices(ing_name)
+        if not records:
+            continue
 
+        # Bu malzeme için şu anki en ucuz kaydı bul
+        cheapest = min(records, key=lambda r: r["price"])
+        curr_price = cheapest["price"]
         related = find_recipes_for_ingredient(recipe_book, daily_menu, ing_name)
 
-        if rec_id in saved_state:
-            prev_price = saved_state[rec_id]["price"]
+        if ing_name in saved_state:
+            prev_price = saved_state[ing_name]["price"]
             diff = curr_price - prev_price
             if diff < 0:
                 price_drops.append({
                     "ingredient": ing_name,
-                    "product": record["product_name"],
+                    "product": cheapest["product_name"],
                     "old_price": prev_price,
                     "new_price": curr_price,
                     "saved": abs(diff),
-                    "currency": record["currency"],
+                    "currency": cheapest["currency"],
                     "matched_recipes": related
                 })
 
-        updated_state[rec_id] = {
-            "product_name": record["product_name"],
+        updated_state[ing_name] = {
+            "product_name": cheapest["product_name"],
             "ingredient": ing_name,
             "price": curr_price,
-            "currency": record["currency"]
+            "currency": cheapest["currency"]
         }
 
-    # Dispatch alerts (single or batched)
     if price_drops:
         dispatch_price_alerts(price_drops, args.bot_token, args.chat_id)
     else:
@@ -455,7 +463,6 @@ def run_monitoring_round(args, daily_menu, recipe_book, all_groceries):
     save_state(STATE_FILE, updated_state)
     elapsed = perf_counter() - start_counter
     print(f"Cycle completed in {elapsed:.4f} seconds. (Drops detected: {len(price_drops)})")
-
 
 def main():
     """CLI Argument parser and scheduler loop (Week 3, Slide 29; Week 4, Slide 33 & 58)."""

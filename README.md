@@ -64,12 +64,12 @@ The second phase expands the application by integrating external APIs and automa
 ### Features
 
 - **Recipe Retrieval:** Fetches recipes from TheMealDB API.
-- **Daily Menu Generation:** Creates a four-course daily menu.
+- **Daily Menu Generation:** Randomly selects a different 4-course daily menu each run, excluding the previous menu stored in today_menu.json.
 - **Web Scraping:** Uses BeautifulSoup to extract recipe page titles from HTML.
-- **Ingredient Collection:** Retrieves ingredients from recipe details and combines them with local recipe data.
+- **Ingredient Collection:** Retrieves ingredients from recipe details and combines them with local recipe data from recipe details and combines them with local recipe folders (Breakfast_Recipes/, Main_Course_Recipes/, Dessert_Recipes/) and ingredients.txt.
 - **Grocery Price Retrieval:** Searches for ingredient-related products using the Open Food Facts API.
 - **Data Validation:** Validates product records and removes duplicate product IDs.
-- **Price Comparison:** Compares current product prices with previously saved prices.
+- **Price Comparison:** Tracks the lowest available price per ingredient and compares it against saved_prices_state.json.
 - **Price Drop Detection:** Identifies price decreases and calculates potential savings.
 - **Telegram Notifications:** Sends individual or grouped notifications when price drops are detected.
 - **Persistent Storage:** Saves price information in a local JSON file.
@@ -101,7 +101,7 @@ The second phase expands the application by integrating external APIs and automa
 
 ### Price Monitoring Logic
 
-Products are identified using their unique product IDs.
+Ingredients are tracked by name using the lowest valid price returned by Open Food Facts.
 
 When a product has been monitored before, its current price is compared with its previously saved price:
 
@@ -189,7 +189,7 @@ Smart-Recipe-Organizer/
 ├── Main_Course_Recipes/
 ├── Dessert_Recipes/
 │
-├── recipes/
+├── .github/workflows/daily_bot.yml
 │
 ├── contributions/
 │
@@ -212,7 +212,7 @@ Smart-Recipe-Organizer/
 | `recipes/` | Local recipe files used by the second phase |
 | `contributions/` | Team contribution reports |
 | `saved_prices_state.json` | Stores previously monitored product prices |
-| `today_menu.json` | Stores the generated daily menu |
+| `today_menu.json` | Stores the generated daily menu to avoid consecutive repeats |
 
 ---
 
@@ -241,9 +241,7 @@ The first phase uses Python's built-in libraries for its described CLI and file-
 
 ## Current Limitations
 
-- Price monitoring currently checks only the first six ingredients.
 - The application stores the latest price rather than a complete historical price series.
-- Recipe selection uses the first available API result.
 - Ingredient matching uses partial string comparison, which may sometimes produce inaccurate matches.
 - Telegram notifications require valid bot credentials for actual delivery.
 - The two phases are separate executable scripts and are run independently.
@@ -251,8 +249,6 @@ The first phase uses Python's built-in libraries for its described CLI and file-
 ## Future Improvements
 
 - Integrate both phases into a unified command-line interface.
-- Connect kitchen inventory directly to the price-monitoring workflow.
-- Monitor all ingredients instead of limiting the number to six.
 - Store historical price data and visualize price trends.
 - Improve ingredient normalization and matching accuracy.
 - Add additional recipe and grocery data sources.
