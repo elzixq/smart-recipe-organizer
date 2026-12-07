@@ -1,0 +1,20 @@
+{
+  "OFF_1": {
+    "product_name": "jam",
+    "ingredient": "jam",
+    "price": 27.7,
+    "currency": "EUR"
+  },
+  "OFF_2": {
+    "product_name": "jam",
+    "ingredient": "jam",
+    "price": 27.7,
+    "currency": "EUR"
+  },
+  "OFF_3": {
+    "product_name": "jam",
+    "ingredient": "jam",
+    "price": 26.38,
+    "currency": "EUR"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "Breakfast": {
+    "id": "53430",
+    "title": "Antiguan Breakfast (Chop Up and ‘Saltfish’)",
+    "url": "https://www.themealdb.com/meal/53430",
+    "ingredients": [
+      "butter",
+      "salt",
+      "onion",
+      "garlic",
+      "plants",
+      "callaloo",
+      "pumpkin",
+      "pepper"
+    ]
+  },
+  "Starter/Soup": {
+    "id": "53169",
+    "title": "Ajo blanco",
+    "url": "https://www.themealdb.com/meal/53169",
+    "ingredients": [
+      "vinegar",
+      "bread",
+      "oil",
+      "almonds",
+      "clove"
+    ]
+  },
+  "Main Course": {
+    "id": "53085",
+    "title": "15-minute chicken & halloumi burgers",
+    "url": "https://www.themealdb.com/meal/53085",
+    "ingredients": [
+      "juice",
+      "mayonnaise",
+      "cream",
+      "cheese",
+      "lettuce",
+      "hotsauce",
+      "oil",
+      "cabbage",
+      "breasts",
+      "buns",
+      "pepper"
+    ]
+  },
+  "Dessert": {
+    "id": "53120",
+    "title": "Æbleskiver",
+    "url": "https://www.themealdb.com/meal/53120",
+    "ingredients": [
+      "butter",
+      "salt",
+      "cardamom",
+      "jam",
+      "buttermilk",
+      "egg",
+      "powder",
+      "flour",
+      "sugar"
+    ]
+  }
+}
